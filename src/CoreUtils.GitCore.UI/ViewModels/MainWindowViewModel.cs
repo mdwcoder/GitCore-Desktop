@@ -892,6 +892,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private async Task ShowExploreAsync()
+    {
+        var uri = new Uri("https://core-utils.dev/gallery", UriKind.Absolute);
+        var result = await _navigation.OpenUriAsync(uri, CancellationToken.None);
+        StatusMessage = result.IsSuccess ? "Opened Core Utils gallery in your browser." : result.Failure?.Message ?? "Could not open the Core Utils gallery.";
+    }
+
+    [RelayCommand]
     private async Task ShowRecoveryAsync()
     {
         SetView("Recovery");

@@ -34,6 +34,8 @@
         <Button Content="Temporary saves" Command="{Binding ShowTemporarySavesCommand}"/>
         <Button Content="Git ignore" Command="{Binding ShowGitIgnoreCommand}"/>
         <Button Content="Recovery" Command="{Binding ShowRecoveryCommand}"/>
+        <TextBlock Text="EXPLORE" Foreground="{DynamicResource GitCoreMutedBrush}" FontSize="11" Margin="8,20,0,8"/>
+        <Button Content="Explorar" Command="{Binding ShowExploreCommand}"/>
         <TextBlock Text="SETTINGS" Foreground="{DynamicResource GitCoreMutedBrush}" FontSize="11" Margin="8,20,0,8"/>
         <Button Content="Settings" Command="{Binding ShowSettingsCommand}"/>
       </StackPanel>
