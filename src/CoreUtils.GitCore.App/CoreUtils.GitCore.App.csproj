@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>GitCoreDesktop</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../CoreUtils.GitCore.Application/CoreUtils.GitCore.Application.csproj" />
+    <ProjectReference Include="../CoreUtils.GitCore.Git/CoreUtils.GitCore.Git.csproj" />
+    <ProjectReference Include="../CoreUtils.GitCore.Storage/CoreUtils.GitCore.Storage.csproj" />
+    <ProjectReference Include="../CoreUtils.GitCore.Infrastructure/CoreUtils.GitCore.Infrastructure.csproj" />
+    <ProjectReference Include="../CoreUtils.GitCore.Providers/CoreUtils.GitCore.Providers.csproj" />
+    <ProjectReference Include="../CoreUtils.GitCore.UI/CoreUtils.GitCore.UI.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../config/gitignore-templates.json" Link="config/gitignore-templates.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../config/git-install-manifest.json" Link="config/git-install-manifest.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+root = true
+
+[*.{cs,csx}]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CA1859.severity = suggestion
+dotnet_diagnostic.IDE0005.severity = warning
+csharp_style_namespace_declarations = file_scoped:warning
+
+[*.{axaml,xml,props,targets}]
+indent_style = space
+indent_size = 2
+

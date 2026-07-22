@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Validate SemVer tag
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+            echo "Expected a SemVer tag such as v0.1.0, received: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+      - run: dotnet restore GitCoreDesktop.sln --locked-mode
+      - run: dotnet build GitCoreDesktop.sln -c Release --no-restore
+      - run: dotnet test --solution GitCoreDesktop.sln -c Release --no-build
+
+  package:
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            artifact: linux-x64
+            files: |-
+              artifacts/*.tar.gz
+              artifacts/*.deb
+            command: bash scripts/package-release.sh "${GITHUB_REF_NAME}"
+          - os: windows-2025
+            artifact: win-x64
+            files: artifacts/*.zip
+            command: pwsh -File scripts/package-windows.ps1 "$env:GITHUB_REF_NAME"
+          - os: macos-15
+            artifact: macos
+            files: artifacts/*.zip
+            command: bash scripts/package-macos.sh "${GITHUB_REF_NAME}"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet restore GitCoreDesktop.sln --locked-mode
+      - run: ${{ matrix.command }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - run: find artifacts -type f -not -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > artifacts/SHA256SUMS
+      - uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            GitCore Desktop binaries are unsigned. Verify SHA256SUMS before installation. Windows SmartScreen and macOS Gatekeeper may require a manual open action.
+          files: artifacts/*

@@ -1,0 +1,75 @@
+# Implementation plan
+
+## Completed bootstrap
+
+- .NET 10 solution, package pinning, strict build settings and MTP/xUnit v3 test runner.
+- Domain, application contracts, Git process runner, porcelain status parser, repository history, commit staging, SQLite registry and provider normalization.
+- Avalonia shell for opening a repository, status, branch-scoped history, branches, explicit comparison, managed temporary saves and recovery points.
+- Safe workflow foundation for fetch, fast-forward-only pull, push, branch creation/switching, temporary saves, merge/rebase recovery refs and local operation metadata.
+- SQLite migrations for managed stashes, recovery points, operation logging and bounded cache metadata; all data remains rebuildable from Git.
+- Real temporary-repository integration coverage for stage/commit, branches, SCP-like SSH remotes, stash creation and recovery refs.
+- Bounded unified diff loading and viewport rendering, plus a Git-stage backed visual conflict resolution workflow.
+- Repository-local identity application with an optional application-owned OpenSSH config command; global Git is never modified implicitly.
+- Remote URL update, rename and local connectivity verification, with explicit pull strategy selection in the shell UI.
+- Transactional SQLite commit-page cache with Git-first reads and cache fallback only on Git read failure, page-size estimates, last-access tracking and LRU trimming.
+- Persisted Automatic, Reduced Memory and Performance cache modes; the shell can clear inactive diff/history state and trim cache at a safe point.
+- Shell controls for selected-file stage/unstage, confirmed local branch/remote removal, explicit merge and confirmed rebase from branch comparison.
+- Safe repository initialization on an empty destination and Git CLI cloning through individually supplied arguments.
+- Confirmed path-scoped discard for tracked working-tree content and untracked-file deletion, covered by real repository integration tests.
+- Startup Git CLI detection with a 2.30 minimum-version gate and an integration test against the installed CLI.
+- Branch workflow API and shell controls for rename and publish; local-remote integration coverage for publish, upstream configuration, rename and remote deletion.
+- Explicit comparison can generate provider-neutral PR/MR creation links and opens only user-requested HTTP(S) URLs through the platform browser.
+- Fixed managed-stash deletion to resolve the live stash reference by GitCore marker/OID before `stash drop`; real integration coverage now proves deletion.
+- Recovery now reads reflog records and can restore a managed recovery ref with a newly-created pre-reset safety ref; integration tests verify the reset result.
+- Centralized Avalonia light/dark resource dictionaries now default to the system theme and retain CoreUtils's technical, low-decoration visual language.
+- Exposed the previously tested clone flow directly in the main window, with the destination and remote URL stated explicitly in the controls.
+- Added an explicit commit-amend toggle; Git integration coverage confirms it replaces the current commit without bypassing Git.
+- History UI now keeps a bounded 75-commit page, supports an explicit branch/revision, local filtering and previous/next paging rather than loading all history into RAM.
+- Dirty branch switching now blocks by default or uses an explicit managed temporary-save path; a real integration test verifies both outcomes.
+- The main window now samples process memory every five seconds for the active window lifetime, enabling the sustained 300 MB warning without Git polling or persistent event subscriptions.
+- Provider normalization now converts recognized SSH/HTTPS remotes while preserving nested paths and custom ports, with unit coverage for a self-hosted path.
+- Hardened index/discard inputs to repository-relative non-traversing paths and classify Git safe-directory ownership failures explicitly; integration tests prove rejection happens before Git mutation.
+- Added a single cancellable/progress-reporting UI operation boundary for fetch, pull, push, merge and rebase, with deterministic disposal at window close.
+- Compare-driven merge/rebase now enforce clean-tree and current-branch preflight checks before any Git mutation, in addition to the existing rebase confirmation and recovery refs.
+- Push UI now exposes only explicitly confirmed `--force-with-lease`; local-bare integration coverage verifies the safe Git CLI path.
+- Release audit aligned the product executable as `GitCoreDesktop`, corrected the macOS bundle executable metadata, and added a usable `/usr/bin/gitcore-desktop` launcher to the Debian package.
+- Local Git profiles can generate an application-owned Ed25519 SSH identity, write an isolated OpenSSH configuration and apply it only to the active repository.
+- Fetch, pull, push, merge and rebase write sanitized operation records with outcome, exit code and before/after HEAD when available.
+- The shell applies bundled JSON `.gitignore` templates without deleting comments or duplicate-safe existing rules. Remote entries can be refreshed only over HTTPS, are bounded to 2 MB, SHA-256 verified and cached in the application data directory for offline use.
+- SSH settings can import an explicitly selected private key into application-owned storage and test the selected alias through the isolated OpenSSH config. The original path is never used in generated config and no credential material is logged.
+- `diff_chunks` migration 6 persists complete, non-binary working-tree diffs in independently evictable 500-row fragments. The state token includes index/HEAD and bounded file-content evidence; all memory modes trim these chunks alongside history pages.
+- Registered repositories now have a dedicated shell view. Removal from the application is non-destructive; physical deletion additionally requires an exact typed path and rejects roots, user/app directories and any reparse-point tree before touching the folder. Storage tests prove registry-only removal, rejected confirmation and successful deletion against disposable directories.
+- Identity rules are persisted in migration 7 and evaluated against normalized remotes plus an optional local-path prefix. The shell suggests only one highest-ranked profile; ties deliberately remain a user selection and never mutate Git configuration automatically.
+- Conflict panes now express rebase semantics as base-branch content versus the commit being reapplied, while merge/pull panes retain current-branch versus merged-branch content. This prevents UI-level `ours`/`theirs` ambiguity.
+- The bundled Git-install manifest drives a consent-required setup screen. It filters options by platform and only lists Homebrew when already detected; a strict platform-specific allowlist executes the selected package-manager command with separate arguments and no stored `sudo` credentials. Manual Git-for-Windows download pages open only on the official HTTPS host and are never executed by the application.
+- Direct-installer manifest entries are now supported for Windows only when they carry HTTPS, an explicit SHA-256 and explicit user consent. Downloads stream to application-owned temporary storage with a 512 MB cap, are verified before launch and are deleted after completion; the bundled manifest deliberately contains no unverified moving installer URL.
+- Explicit branch comparison now exposes bounded, NUL-delimited 75-commit pages for base-only and source-only commits, including an overflow indicator. A temporary-repository integration test verifies the two divergent sides are parsed correctly.
+- The comparison integration suite now creates 76 exclusive commits and proves the page cap and overflow state, exercising bounded-history behavior with a real Git repository.
+- Comparison now displays merge-base-to-source file statistics from `--numstat --find-renames -z`, including binary detection and both paths for Git-detected renames. Selecting an entry loads its bounded virtualized `base...source` diff through the same safe path validation. Integration coverage verifies source-only files, renamed files, a selected comparison diff and traversal rejection while excluding unrelated base-only files.
+- Comparison summaries now use a regenerable SQLite cache keyed by the resolved base and source commit IDs, rather than branch names. It has a 16 MB LRU limit and is automatically bypassed after either ref changes; storage and temporary-repository integration tests prove round trips, eviction and reuse. Comparison file lists themselves are capped at 500 entries with an explicit overflow message, avoiding a mass-change RAM spike.
+- Memory reporting now includes comparison-cache size and entry count. A Release-mode 10,000-commit storage scenario verifies page-bounded retrieval and LRU reclaiming instead of treating runner-specific elapsed time as a correctness threshold.
+- A dedicated Avalonia Headless test project now creates the main window and its virtualized diff control without a graphical session, bringing basic view/resource/control construction into the same cross-platform CI matrix as the remaining suites.
+- Headless UI coverage now also constructs the main ViewModel with production services over temporary SQLite storage and verifies Compare, Settings and Branches navigation commands without touching a user repository, network, SSH keys or system launchers.
+- Release tag triggering now uses GitHub's actual glob syntax and validates strict leading-`v` SemVer in the verify job before any packaging work begins.
+- Linux package verification corrected Debian control metadata to remove the tag prefix only from its numeric `Version` field; the local self-contained tarball and `.deb` package path are now exercised with `v0.1.0`.
+- Native AOT was probed on Linux. Source-generated JSON metadata removes the SQLite/manifests blockers, but Avalonia reflection bindings in the main window still produce AOT diagnostics. Per ADR 0005, releases remain self-contained managed builds until compiled bindings and cross-RID AOT smoke tests pass.
+- UI-flow audit aligned the Git setup copy with the consented, checksum-pinned Windows direct-installer path and made manual memory optimization report all three trimmed cache families: history, diff and branch comparison.
+- Conflict-result saving now rejects working-tree symbolic links and reparse points, preventing a repository-controlled conflict path from redirecting the editor outside the repository. The real-Git integration suite covers the rejection.
+- The current Linux self-contained publication was rebuilt after the security audit and packaged as both `.tar.gz` and `.deb`; package inspection confirms the root-owned launcher and `GitCoreDesktop` executable. A locked restore, clean Release build and 45-test suite pass afterward.
+- Conflict resolution now also offers a safe external-editor action for the selected file. It opens only a checked repository-local non-reparse-point path through the platform file association; unit coverage proves invalid paths never launch a process.
+- The conflict editor now recognizes complete Git marker ranges and can resolve the selected block with current, incoming or either combined order while retaining manual edits. Pull now requires a reviewed snapshot of upstream, ahead/behind, local changes and fast-forward viability before explicit confirmation and execution.
+- Settings now reports the system default plus known Cursor, Visual Studio Code, Visual Studio and Zed editor availability through a PATH-only check. The application does not execute arbitrary configured editor commands.
+- Conflict editor reads are now capped at 8 MB for both index stages and the working-tree result, and reject binary content before it reaches UI memory. A temporary-repository integration test covers oversized-file rejection.
+- SSH settings now support confirmed deletion of application-owned identity directories. The service refuses general-system key paths, removes public metadata only after the local key deletion succeeds, and rewrites the isolated config from remaining identities.
+- Provider resolution can now open local, API-free SSH-key settings URLs for recognized providers and custom-port self-hosted hosts; unknown servers are not guessed.
+- The Branches view now exposes already-tested remote rename and confirmed remote-branch deletion, retaining support for arbitrary remote names rather than assuming `origin`.
+- Default branch presets and ticket/description slug generation are now available before branch creation. Generated names remain editable and are independently unit-tested for safe formatting.
+- Release-workflow audit removed an unused single-RID field from the macOS packaging job; the script itself builds both Intel and Apple Silicon bundles. Bash and PowerShell packaging syntax have been checked locally.
+- Repositories view now opens an existing active folder or terminal through platform-native launchers and separate process arguments. Invalid paths are rejected before any external process launch.
+- Provider SSH-key URLs now preserve a recognized server deployment path prefix in addition to custom port and host.
+
+## Next implementation increments
+
+- Add richer per-repository identity-rule editing and checksum-verified direct-installer downloads.
+- Add performance scenarios for very large histories, comparison file sets and diffs.
+- Add checksum-verified direct-installer execution after explicit user consent, package variants and CI-backed cross-platform smoke tests.

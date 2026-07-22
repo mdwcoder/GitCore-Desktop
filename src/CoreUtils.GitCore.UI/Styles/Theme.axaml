@@ -1,0 +1,20 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <Color x:Key="GitCoreBackgroundColor">#F8FAFC</Color><Color x:Key="GitCoreSurfaceColor">#FFFFFF</Color><Color x:Key="GitCoreForegroundColor">#111827</Color><Color x:Key="GitCoreMutedColor">#64748B</Color><Color x:Key="GitCoreBorderColor">#CBD5E1</Color><Color x:Key="GitCoreAccentColor">#0284C7</Color><Color x:Key="GitCoreWarningColor">#FEF3C7</Color>
+          <SolidColorBrush x:Key="GitCoreBackgroundBrush" Color="{DynamicResource GitCoreBackgroundColor}" /><SolidColorBrush x:Key="GitCoreSurfaceBrush" Color="{DynamicResource GitCoreSurfaceColor}" /><SolidColorBrush x:Key="GitCoreForegroundBrush" Color="{DynamicResource GitCoreForegroundColor}" /><SolidColorBrush x:Key="GitCoreMutedBrush" Color="{DynamicResource GitCoreMutedColor}" /><SolidColorBrush x:Key="GitCoreBorderBrush" Color="{DynamicResource GitCoreBorderColor}" /><SolidColorBrush x:Key="GitCoreAccentBrush" Color="{DynamicResource GitCoreAccentColor}" /><SolidColorBrush x:Key="GitCoreWarningBrush" Color="{DynamicResource GitCoreWarningColor}" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <Color x:Key="GitCoreBackgroundColor">#080808</Color><Color x:Key="GitCoreSurfaceColor">#151515</Color><Color x:Key="GitCoreForegroundColor">#FAFAFA</Color><Color x:Key="GitCoreMutedColor">#A1A1AA</Color><Color x:Key="GitCoreBorderColor">#303030</Color><Color x:Key="GitCoreAccentColor">#38BDF8</Color><Color x:Key="GitCoreWarningColor">#5C3D10</Color>
+          <SolidColorBrush x:Key="GitCoreBackgroundBrush" Color="{DynamicResource GitCoreBackgroundColor}" /><SolidColorBrush x:Key="GitCoreSurfaceBrush" Color="{DynamicResource GitCoreSurfaceColor}" /><SolidColorBrush x:Key="GitCoreForegroundBrush" Color="{DynamicResource GitCoreForegroundColor}" /><SolidColorBrush x:Key="GitCoreMutedBrush" Color="{DynamicResource GitCoreMutedColor}" /><SolidColorBrush x:Key="GitCoreBorderBrush" Color="{DynamicResource GitCoreBorderColor}" /><SolidColorBrush x:Key="GitCoreAccentBrush" Color="{DynamicResource GitCoreAccentColor}" /><SolidColorBrush x:Key="GitCoreWarningBrush" Color="{DynamicResource GitCoreWarningColor}" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+  <Style Selector="Window"><Setter Property="Background" Value="{DynamicResource GitCoreBackgroundBrush}" /><Setter Property="Foreground" Value="{DynamicResource GitCoreForegroundBrush}" /><Setter Property="FontSize" Value="13" /></Style>
+  <Style Selector="Button"><Setter Property="CornerRadius" Value="8" /><Setter Property="Padding" Value="12,7" /></Style>
+  <Style Selector="TextBox"><Setter Property="CornerRadius" Value="8" /><Setter Property="Padding" Value="10,7" /></Style>
+  <Style Selector="Border.surface"><Setter Property="Background" Value="{DynamicResource GitCoreSurfaceBrush}" /><Setter Property="CornerRadius" Value="10" /><Setter Property="BorderBrush" Value="{DynamicResource GitCoreBorderBrush}" /><Setter Property="BorderThickness" Value="1" /></Style>
+</Styles>

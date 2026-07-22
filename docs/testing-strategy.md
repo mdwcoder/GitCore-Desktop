@@ -1,0 +1,7 @@
+# Testing strategy
+
+Unit tests cover parsing, provider links and verified downloads; storage tests validate SQLite migration and round trips; Git integration tests use temporary local repositories. Comparison integration coverage includes divergent branches, renames, selected diffs, path traversal rejection, cache reuse, a 76-commit exclusive-history scenario and 501 changed files, proving the UI-facing page remains bounded to 75 commits and 500 file summaries. The same real-Git suite verifies that conflict-result writing refuses a working-tree symbolic link rather than following it outside the repository, and that a conflict created by Git exposes its individual marker block for resolution. A Release-mode storage scenario persists 10,000 commit projections, reads one 100-entry page and proves LRU trimming. Avalonia Headless tests create the main window, measure/arrange the virtual diff control, and execute navigation commands against real temporary SQLite-backed ViewModel services without a display server. CI runs Windows, Ubuntu and both macOS architectures.
+
+Native AOT is probed separately and is not a release requirement until the Avalonia UI uses compiled bindings. The current Linux probe reaches native-code generation after source-generated JSON validation, then correctly fails on reflection-binding diagnostics; this is tracked as an explicit release gate rather than suppressed.
+
+Storage coverage also inserts 501 sanitized operation records and queries SQLite directly to prove physical rotation retains exactly 500 rows for one repository.

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "minimumVersion": "2.30",
+  "options": [
+    { "platform": "windows", "source": "winget", "label": "Install Git with winget", "command": "winget", "arguments": [ "install", "--id", "Git.Git", "--exact", "--accept-package-agreements", "--accept-source-agreements" ], "requiresConsent": true },
+    { "platform": "windows", "source": "manual", "label": "Git for Windows manual download", "command": "https://git-scm.com/download/win", "arguments": [], "requiresConsent": true },
+    { "platform": "linux", "source": "apt", "label": "Install Git with apt", "command": "sudo", "arguments": [ "apt", "install", "git" ], "requiresConsent": true },
+    { "platform": "linux", "source": "dnf", "label": "Install Git with dnf", "command": "sudo", "arguments": [ "dnf", "install", "git" ], "requiresConsent": true },
+    { "platform": "linux", "source": "pacman", "label": "Install Git with pacman", "command": "sudo", "arguments": [ "pacman", "-S", "git" ], "requiresConsent": true },
+    { "platform": "macos", "source": "xcode", "label": "Install Apple Command Line Tools", "command": "xcode-select", "arguments": [ "--install" ], "requiresConsent": true },
+    { "platform": "macos", "source": "homebrew", "label": "Install Git with existing Homebrew", "command": "brew", "arguments": [ "install", "git" ], "requiresConsent": true }
+  ]
+}

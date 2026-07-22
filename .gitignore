@@ -1,0 +1,11 @@
+.codex-docs/
+bin/
+obj/
+.vs/
+.idea/
+artifacts/
+*.user
+*.suo
+*.db-shm
+*.db-wal
+

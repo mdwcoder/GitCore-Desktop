@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../CoreUtils.GitCore.Domain/CoreUtils.GitCore.Domain.csproj" />
+    <ProjectReference Include="../CoreUtils.GitCore.Application/CoreUtils.GitCore.Application.csproj" />
+  </ItemGroup>
+</Project>

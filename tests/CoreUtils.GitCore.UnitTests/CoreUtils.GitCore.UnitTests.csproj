@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/CoreUtils.GitCore.Domain/CoreUtils.GitCore.Domain.csproj" />
+    <ProjectReference Include="../../src/CoreUtils.GitCore.Application/CoreUtils.GitCore.Application.csproj" />
+    <ProjectReference Include="../../src/CoreUtils.GitCore.Providers/CoreUtils.GitCore.Providers.csproj" />
+    <ProjectReference Include="../../src/CoreUtils.GitCore.Infrastructure/CoreUtils.GitCore.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+</Project>

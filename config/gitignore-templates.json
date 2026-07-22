@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "templates": [
+    {
+      "name": "VisualStudio",
+      "version": "github-gitignore-dcc0fc7",
+      "url": "https://raw.githubusercontent.com/github/gitignore/dcc0fc7bc2b5ba480cf117ad1be31bafceeaff46/VisualStudio.gitignore",
+      "sha256": "cbed134c8bc8b85079dd45fbeeab58a54b8b93746c7dabca21d512982320987d",
+      "lines": ["# Visual Studio", ".vs/", "[Bb]in/", "[Oo]bj/"]
+    },
+    {
+      "name": "JetBrains",
+      "version": "github-gitignore-dcc0fc7",
+      "url": "https://raw.githubusercontent.com/github/gitignore/dcc0fc7bc2b5ba480cf117ad1be31bafceeaff46/Global/JetBrains.gitignore",
+      "sha256": "1fc379fda0dffe3060e1f444154c05425f2be2249ae3153d052435dc671a61b2",
+      "lines": ["# JetBrains", ".idea/", "*.sln.iml"]
+    },
+    {
+      "name": "DotNet",
+      "version": "github-gitignore-dcc0fc7",
+      "url": "https://raw.githubusercontent.com/github/gitignore/dcc0fc7bc2b5ba480cf117ad1be31bafceeaff46/Dotnet.gitignore",
+      "sha256": "4c796a810b7d9595634d9a2277ecfc442341fcb542f2d7998fc6c901ad77142c",
+      "lines": ["# .NET", "[Bb]in/", "[Oo]bj/", "TestResults/"]
+    }
+  ]
+}

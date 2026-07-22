@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04, macos-15-intel, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: dotnet restore GitCoreDesktop.sln --locked-mode
+      - run: dotnet format GitCoreDesktop.sln --verify-no-changes --no-restore
+      - run: dotnet build GitCoreDesktop.sln -c Release --no-restore
+      - run: dotnet test --solution GitCoreDesktop.sln -c Release --no-build
+      - run: dotnet publish src/CoreUtils.GitCore.App/CoreUtils.GitCore.App.csproj -c Release --self-contained false -o artifacts/smoke
+      - run: dotnet list GitCoreDesktop.sln package --vulnerable --include-transitive

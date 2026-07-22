@@ -1,0 +1,538 @@
+<?xml version="1.0"?>
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:CoreUtils.GitCore.UI.Controls;assembly=CoreUtils.GitCore.UI" x:Class="CoreUtils.GitCore.UI.Views.MainWindow" x:CompileBindings="False" Width="1280" Height="800" MinWidth="760" MinHeight="520" Title="GitCore Desktop">
+  <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="210,*">
+    <Border Grid.ColumnSpan="2" Padding="16,12" Background="{DynamicResource GitCoreSurfaceBrush}" BorderBrush="{DynamicResource GitCoreBorderBrush}" BorderThickness="0,0,0,1">
+      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+        <TextBlock Text="GitCore Desktop" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <TextBox Grid.Column="1" Margin="20,0" PlaceholderText="Repository path" Text="{Binding RepositoryPath}"/>
+        <Button Grid.Column="2" Content="Open" Command="{Binding AddRepositoryCommand}"/>
+        <Button Grid.Column="3" Margin="8,0,0,0" Content="Initialize" Command="{Binding InitializeRepositoryCommand}"/>
+        <Button Grid.Column="4" Margin="8,0,0,0" Content="Fetch" Command="{Binding FetchCommand}"/>
+        <ComboBox Grid.Column="5" Width="110" Margin="8,0,0,0" ItemsSource="{Binding PullStrategies}" SelectedItem="{Binding PullStrategy}"/>
+        <Button Grid.Column="6" Margin="8,0,0,0" Content="Preview Pull" Command="{Binding PreviewPullCommand}"/>
+        <Button Grid.Column="7" Margin="8,0,0,0" Content="Pull" Command="{Binding PullCommand}"/>
+        <Button Grid.Column="8" Margin="8,0,0,0" Content="Push" Command="{Binding PushCommand}"/>
+        <Button Grid.Column="9" Margin="8,0,0,0" Content="Cancel" IsVisible="{Binding IsOperationRunning}" Command="{Binding CancelCurrentOperationCommand}"/>
+        <TextBlock Grid.Row="1" Text="Clone" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="1" Grid.Column="1" Margin="20,0" PlaceholderText="Remote URL; repository path above is the empty destination" Text="{Binding CloneUrl}"/>
+        <Button Grid.Row="1" Grid.Column="2" Content="Clone" Command="{Binding CloneRepositoryCommand}"/>
+        <CheckBox Grid.Row="1" Grid.Column="4" Content="Force with lease" IsChecked="{Binding ForceWithLease}"/>
+        <CheckBox Grid.Row="1" Grid.Column="5" Content="Confirm force" IsChecked="{Binding ConfirmForceWithLease}"/>
+        <CheckBox Grid.Row="1" Grid.Column="6" Content="Confirm pull" IsChecked="{Binding ConfirmPull}"/>
+        <TextBlock Grid.Row="1" Grid.Column="7" Grid.ColumnSpan="3" Text="{Binding PullPreviewSummary}" Foreground="{DynamicResource GitCoreMutedBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
+    <Border Grid.Row="1" Padding="12" Background="{DynamicResource GitCoreSurfaceBrush}" BorderBrush="{DynamicResource GitCoreBorderBrush}" BorderThickness="0,0,1,0">
+      <StackPanel Spacing="4">
+        <TextBlock Text="WORKSPACE" Foreground="{DynamicResource GitCoreMutedBrush}" FontSize="11" Margin="8,8,0,8"/>
+        <Button Content="Changes" Command="{Binding ShowChangesCommand}"/>
+        <Button Content="Repositories" Command="{Binding ShowRepositoriesCommand}"/>
+        <Button Content="Git setup" Command="{Binding ShowGitSetupCommand}"/>
+        <Button Content="History" Command="{Binding ShowHistoryCommand}"/>
+        <Button Content="Branches" Command="{Binding ShowBranchesCommand}"/>
+        <Button Content="Compare" Command="{Binding ShowCompareCommand}"/>
+        <Button Content="Temporary saves" Command="{Binding ShowTemporarySavesCommand}"/>
+        <Button Content="Git ignore" Command="{Binding ShowGitIgnoreCommand}"/>
+        <Button Content="Recovery" Command="{Binding ShowRecoveryCommand}"/>
+        <TextBlock Text="SETTINGS" Foreground="{DynamicResource GitCoreMutedBrush}" FontSize="11" Margin="8,20,0,8"/>
+        <Button Content="Settings" Command="{Binding ShowSettingsCommand}"/>
+      </StackPanel>
+    </Border>
+    <Grid Grid.Row="1" Grid.Column="1" Margin="18" RowDefinitions="Auto,*">
+      <StackPanel>
+        <TextBlock Text="{Binding ViewTitle}" FontSize="24" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding RepositorySummary}" Foreground="{DynamicResource GitCoreMutedBrush}" Margin="0,4,0,16"/>
+      </StackPanel>
+      <Grid Grid.Row="1">
+        <Border Classes="surface" Padding="12" IsVisible="{Binding IsChangesView}">
+          <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" RowSpacing="10">
+            <TextBlock Text="Working tree" FontWeight="SemiBold"/>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+              <TextBox PlaceholderText="Commit message" Text="{Binding CommitMessage}"/>
+              <Button Grid.Column="1" Content="Stage all" Command="{Binding StageAllCommand}"/>
+              <Button Grid.Column="2" Content="Unstage all" Command="{Binding UnstageAllCommand}"/>
+              <CheckBox Grid.Column="3" Content="Amend" IsChecked="{Binding AmendCommit}"/>
+              <Button Grid.Column="4" Content="Commit" Command="{Binding CommitCommand}"/>
+            </Grid>
+            <ListBox Grid.Row="2" ItemsSource="{Binding Changes}" SelectedItem="{Binding SelectedChange}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding}"/>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+              <Button Content="Stage selected" Command="{Binding StageSelectedCommand}"/>
+              <Button Content="Unstage selected" Command="{Binding UnstageSelectedCommand}"/>
+              <CheckBox Content="Confirm discard" IsChecked="{Binding ConfirmDiscard}"/>
+              <Button Content="Discard selected" Command="{Binding DiscardSelectedCommand}"/>
+              <Button Content="View diff" Command="{Binding ShowDiffCommand}"/>
+              <Button Content="Resolve conflict" Command="{Binding OpenConflictCommand}"/>
+            </StackPanel>
+            <TextBlock Grid.Row="4" Text="{Binding DiffSummary}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+            <Grid Grid.Row="5" Height="300" RowDefinitions="*,Auto">
+              <controls:DiffViewerControl Document="{Binding DisplayedDiff}" VerticalOffset="{Binding DiffVerticalOffset}"/>
+              <ScrollBar Grid.Row="1" Minimum="0" Maximum="{Binding DiffMaximumOffset}" Value="{Binding DiffVerticalOffset}"/>
+            </Grid>
+          </Grid>
+        </Border>
+        <Border Classes="surface" Padding="12" IsVisible="{Binding IsRepositoriesView}">
+          <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="10">
+            <TextBlock Text="Registered repositories" FontWeight="SemiBold"/>
+            <ListBox Grid.Row="1" ItemsSource="{Binding RecentRepositories}" SelectedItem="{Binding SelectedRecentRepository}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel>
+                    <TextBlock Text="{Binding DisplayName}"/>
+                    <TextBlock Text="{Binding Path}" Foreground="{DynamicResource GitCoreMutedBrush}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Grid Grid.Row="2" RowDefinitions="Auto,Auto" RowSpacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Open selected" Command="{Binding OpenSelectedRecentRepositoryCommand}"/>
+                <CheckBox Content="Confirm removal / deletion" IsChecked="{Binding ConfirmRepositoryRemoval}"/>
+                <Button Content="Remove from app" Command="{Binding RemoveSelectedRecentRepositoryCommand}"/>
+                <Button Content="Delete folder permanently" Command="{Binding DeleteSelectedRecentRepositoryCommand}"/>
+              </StackPanel>
+              <TextBox Grid.Row="1" PlaceholderText="For permanent deletion, type the complete repository path exactly" Text="{Binding RepositoryDeletionPathConfirmation}"/>
+              </Grid>
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+              <Button Content="Open folder" Command="{Binding OpenActiveRepositoryFolderCommand}"/>
+              <Button Content="Open terminal" Command="{Binding OpenActiveRepositoryTerminalCommand}"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Classes="surface" Padding="12" IsVisible="{Binding IsGitSetupView}">
+          <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+            <TextBlock Text="Git installation" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="1" Text="Review the command and explicitly confirm it. GitCore Desktop never stores sudo credentials or installs Homebrew itself. A direct Windows installer is downloaded only when its checksum is pinned and confirmed." Foreground="{DynamicResource GitCoreMutedBrush}" TextWrapping="Wrap"/>
+            <ListBox Grid.Row="2" ItemsSource="{Binding GitInstallationOptions}" SelectedItem="{Binding SelectedGitInstallationOption}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Margin="0,6" Spacing="3">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding DisplayCommand}" FontFamily="Consolas" TextWrapping="Wrap" Foreground="{DynamicResource GitCoreAccentBrush}"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+              <CheckBox Content="I confirm the selected Git installation" IsChecked="{Binding ConfirmGitInstallation}"/>
+              <Button Content="Run selected option" Command="{Binding ExecuteSelectedGitInstallationCommand}"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Classes="surface" Padding="12" IsVisible="{Binding IsHistoryView}">
+          <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+            <TextBlock Text="Branch history" FontWeight="SemiBold"/>
+            <Grid Grid.Row="1" ColumnDefinitions="*,*,Auto,Auto,Auto" ColumnSpacing="8">
+              <TextBox PlaceholderText="Revision or branch (default HEAD)" Text="{Binding HistoryRevision}"/>
+              <TextBox Grid.Column="1" PlaceholderText="Filter loaded page" Text="{Binding HistorySearch}"/>
+              <Button Grid.Column="2" Content="Load" Command="{Binding LoadHistoryCommand}"/>
+              <Button Grid.Column="3" Content="Previous" Command="{Binding PreviousHistoryPageCommand}"/>
+              <Button Grid.Column="4" Content="Next" Command="{Binding NextHistoryPageCommand}"/>
+            </Grid>
+            <TextBlock Grid.Row="2" Text="{Binding HistorySummary}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+            <ListBox Grid.Row="3" ItemsSource="{Binding Commits}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="110,*" Margin="0,4">
+                    <TextBlock Text="{Binding Hash}" FontFamily="Consolas" Foreground="{DynamicResource GitCoreAccentBrush}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Subject}"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+        <Border Classes="surface" Padding="12" IsVisible="{Binding IsBranchesView}">
+          <Grid RowDefinitions="Auto,Auto,2*,Auto,Auto,*" RowSpacing="10">
+            <TextBlock Text="Create and switch branches" FontWeight="SemiBold"/>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+              <ComboBox Width="105" ItemsSource="{Binding BranchPresets}" SelectedItem="{Binding SelectedBranchPreset}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBox Width="95" PlaceholderText="Ticket" Text="{Binding BranchTicket}"/>
+              <TextBox Width="180" PlaceholderText="Description for slug" Text="{Binding BranchDescription}"/>
+              <Button Content="Generate" Command="{Binding GenerateBranchNameCommand}"/>
+              <TextBox Width="260" PlaceholderText="new branch name / rename target" Text="{Binding NewBranchName}"/>
+              <Button Content="Create" Command="{Binding CreateBranchCommand}"/>
+              <Button Content="Rename selected" Command="{Binding RenameSelectedBranchCommand}"/>
+              <CheckBox Content="Save changes first" IsChecked="{Binding SaveChangesBeforeSwitch}"/>
+              <Button Content="Switch selected" Command="{Binding CheckoutSelectedBranchCommand}"/>
+              <Button Content="Publish selected" Command="{Binding PublishSelectedBranchCommand}"/>
+              <CheckBox Content="Confirm branch deletion" IsChecked="{Binding ConfirmBranchDeletion}"/>
+              <Button Content="Delete selected" Command="{Binding DeleteSelectedBranchCommand}"/>
+            </StackPanel>
+            <ListBox Grid.Row="2" ItemsSource="{Binding Branches}" SelectedItem="{Binding SelectedBranch}" MinHeight="120">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <TextBlock Text="{Binding IsCurrent}" Width="42"/>
+                    <TextBlock Grid.Column="1" Text="{Binding ShortName}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Upstream}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Grid.Row="3" Text="Remotes" FontWeight="SemiBold"/>
+            <Grid Grid.Row="4" RowDefinitions="*,Auto,Auto" RowSpacing="8">
+              <ListBox ItemsSource="{Binding Remotes}" SelectedItem="{Binding SelectedRemote}" MinHeight="100">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="100,*">
+                      <TextBlock Text="{Binding Name}"/>
+                      <TextBlock Grid.Column="1" Text="{Binding FetchUrl}" Foreground="{DynamicResource GitCoreMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Grid Grid.Row="1" ColumnDefinitions="120,*,*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                <TextBox PlaceholderText="Name" Text="{Binding RemoteName}"/>
+                <TextBox Grid.Column="1" PlaceholderText="Fetch URL" Text="{Binding RemoteFetchUrl}"/>
+                <TextBox Grid.Column="2" PlaceholderText="Push URL (optional)" Text="{Binding RemotePushUrl}"/>
+                <Button Grid.Column="3" Content="Save" Command="{Binding SaveRemoteCommand}"/>
+                <Button Grid.Column="4" Content="Test" Command="{Binding TestSelectedRemoteCommand}"/>
+                <CheckBox Grid.Column="5" Content="Confirm removal" IsChecked="{Binding ConfirmRemoteRemoval}"/>
+                <Button Grid.Column="6" Content="Remove" Command="{Binding RemoveSelectedRemoteCommand}"/>
+              </Grid>
+              <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+                <TextBox Width="180" PlaceholderText="New remote name" Text="{Binding RemoteRenameTarget}"/>
+                <Button Content="Rename selected remote" Command="{Binding RenameSelectedRemoteCommand}"/>
+                <TextBox Width="180" PlaceholderText="Remote branch to delete" Text="{Binding RemoteBranchName}"/>
+                <CheckBox Content="Confirm remote branch deletion" IsChecked="{Binding ConfirmRemoteBranchDeletion}"/>
+                <Button Content="Delete remote branch" Command="{Binding DeleteRemoteBranchCommand}"/>
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+        <Border Classes="surface" Padding="12" IsVisible="{Binding IsCompareView}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Explicit branch comparison" FontWeight="SemiBold"/>
+            <TextBlock Text="Move the commits from the source branch onto the base branch." Foreground="{DynamicResource GitCoreMutedBrush}"/>
+            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+              <TextBox PlaceholderText="Base branch" Text="{Binding BaseBranch}"/>
+              <TextBox Grid.Column="1" PlaceholderText="Source branch" Text="{Binding SourceBranch}"/>
+              <Button Grid.Column="2" Content="Compare" Command="{Binding CompareBranchesCommand}"/>
+            </Grid>
+            <TextBlock Text="{Binding ComparisonSummary}" TextWrapping="Wrap"/>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+              <StackPanel>
+                <TextBlock Text="Source-only commits" FontWeight="SemiBold"/>
+                <ListBox ItemsSource="{Binding SourceComparisonCommits}" MaxHeight="180">
+                  <ListBox.ItemTemplate><DataTemplate><Grid ColumnDefinitions="100,*"><TextBlock Text="{Binding Hash}" FontFamily="Consolas" Foreground="{DynamicResource GitCoreAccentBrush}"/><TextBlock Grid.Column="1" Text="{Binding Subject}" TextTrimming="CharacterEllipsis"/></Grid></DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="Base-only commits" FontWeight="SemiBold"/>
+                <ListBox ItemsSource="{Binding BaseComparisonCommits}" MaxHeight="180">
+                  <ListBox.ItemTemplate><DataTemplate><Grid ColumnDefinitions="100,*"><TextBlock Text="{Binding Hash}" FontFamily="Consolas" Foreground="{DynamicResource GitCoreAccentBrush}"/><TextBlock Grid.Column="1" Text="{Binding Subject}" TextTrimming="CharacterEllipsis"/></Grid></DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </Grid>
+            <StackPanel>
+              <TextBlock Text="Changed files" FontWeight="SemiBold"/>
+              <ListBox ItemsSource="{Binding ComparisonFiles}" SelectedItem="{Binding SelectedComparisonFile}" MaxHeight="140">
+                <ListBox.ItemTemplate><DataTemplate><Grid ColumnDefinitions="*,70,70"><TextBlock Text="{Binding DisplayPath}" TextTrimming="CharacterEllipsis"/><TextBlock Grid.Column="1" Text="{Binding AddedLines}" Foreground="{DynamicResource GitCoreSuccessBrush}"/><TextBlock Grid.Column="2" Text="{Binding DeletedLines}" Foreground="{DynamicResource GitCoreDangerBrush}"/></Grid></DataTemplate></ListBox.ItemTemplate>
+              </ListBox>
+              <Button Content="View selected diff" Command="{Binding ShowComparisonDiffCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Merge source into current" Command="{Binding MergeComparedBranchCommand}"/>
+              <CheckBox Content="Confirm history rewrite" IsChecked="{Binding ConfirmHistoryRewrite}"/>
+              <Button Content="Rebase current onto base" Command="{Binding RebaseOntoBaseBranchCommand}"/>
+              <Button Content="Create PR/MR" Command="{Binding OpenPullRequestCommand}"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Classes="surface" Padding="12" IsVisible="{Binding IsTemporarySavesView}">
+          <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+            <TextBlock Text="Managed Git stashes" FontWeight="SemiBold"/>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+              <Button Content="Save current changes" Command="{Binding CreateTemporarySaveCommand}"/>
+              <Button Content="Restore selected" Command="{Binding RestoreSelectedTemporarySaveCommand}"/>
+              <CheckBox Content="Confirm deletion" IsChecked="{Binding ConfirmTemporarySaveDeletion}"/>
+              <Button Content="Delete selected" Command="{Binding DeleteSelectedTemporarySaveCommand}"/>
+            </StackPanel>
+            <ListBox Grid.Row="2" ItemsSource="{Binding TemporarySaves}" SelectedItem="{Binding SelectedTemporarySave}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Description}"/>
+                      <TextBlock Text="{Binding OriginBranch}" Foreground="{DynamicResource GitCoreMutedBrush}" FontSize="12"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding State}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+        <Border Classes="surface" Padding="12" IsVisible="{Binding IsGitIgnoreView}">
+          <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+            <TextBlock Text="Git ignore templates" FontWeight="SemiBold"/>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Comma-separated template names are combined without removing existing lines." Foreground="{DynamicResource GitCoreMutedBrush}" TextWrapping="Wrap"/>
+              <Button Content="Refresh verified templates" Command="{Binding RefreshGitIgnoreTemplatesCommand}"/>
+            </StackPanel>
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox PlaceholderText="Template names" Text="{Binding GitIgnoreTemplateNames}"/>
+              <Button Grid.Column="1" Content="Apply" Command="{Binding ApplyGitIgnoreCommand}"/>
+            </Grid>
+            <Grid Grid.Row="3" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+              <TextBlock Text="Available templates" FontWeight="SemiBold"/>
+              <ListBox Grid.Row="1" ItemsSource="{Binding GitIgnoreTemplates}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="160,*">
+                      <TextBlock Text="{Binding Name}"/>
+                      <TextBlock Grid.Column="1" Text="{Binding Version}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBox Grid.Row="2" PlaceholderText="Additional ignore rules, one per line" Text="{Binding GitIgnoreAdditionalLines}" AcceptsReturn="True"/>
+            </Grid>
+          </Grid>
+        </Border>
+        <Border Classes="surface" Padding="12" IsVisible="{Binding IsRecoveryView}">
+          <Grid RowDefinitions="Auto,Auto,*,Auto,*,Auto,*" RowSpacing="10">
+            <TextBlock Text="Recovery points" FontWeight="SemiBold"/>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+              <CheckBox Content="Confirm restore" IsChecked="{Binding ConfirmRecoveryRestore}"/>
+              <Button Content="Restore selected" Command="{Binding RestoreSelectedRecoveryPointCommand}"/>
+            </StackPanel>
+            <ListBox Grid.Row="2" ItemsSource="{Binding RecoveryPoints}" SelectedItem="{Binding SelectedRecoveryPoint}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="110,*,Auto">
+                    <TextBlock Text="{Binding Operation}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding RecoveryRef}" FontFamily="Consolas" Foreground="{DynamicResource GitCoreAccentBrush}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding State}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Grid.Row="3" Text="Recent operations" FontWeight="SemiBold"/>
+            <ListBox Grid.Row="4" ItemsSource="{Binding RecentOperations}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="100,*,Auto">
+                    <TextBlock Text="{Binding Operation}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Outcome}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding DurationMilliseconds}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Grid.Row="5" Text="Reflog" FontWeight="SemiBold"/>
+            <ListBox Grid.Row="6" ItemsSource="{Binding ReflogEntries}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="110,*,*">
+                    <TextBlock Text="{Binding Hash}" FontFamily="Consolas" Foreground="{DynamicResource GitCoreAccentBrush}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Reference}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Message}" Foreground="{DynamicResource GitCoreMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+        <Border Classes="surface" Padding="12" IsVisible="{Binding IsConflictView}">
+          <Grid RowDefinitions="Auto,Auto,*,Auto,*" RowSpacing="10">
+            <TextBlock Text="Conflict resolution" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="1" Text="{Binding ConflictPath}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+            <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+              <Grid RowDefinitions="Auto,*">
+                <TextBlock Text="Base" FontWeight="SemiBold"/>
+                <TextBox Grid.Row="1" Text="{Binding ConflictBase}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Consolas"/>
+              </Grid>
+              <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                <TextBlock Text="{Binding ConflictCurrentLabel}" FontWeight="SemiBold"/>
+                <TextBox Grid.Row="1" Text="{Binding ConflictCurrent}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Consolas"/>
+              </Grid>
+              <Grid Grid.Column="2" RowDefinitions="Auto,*">
+                <TextBlock Text="{Binding ConflictIncomingLabel}" FontWeight="SemiBold"/>
+                <TextBox Grid.Row="1" Text="{Binding ConflictIncoming}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Consolas"/>
+              </Grid>
+            </Grid>
+            <Grid Grid.Row="3" ColumnDefinitions="2*,Auto" ColumnSpacing="8">
+              <ListBox ItemsSource="{Binding ConflictBlocks}" SelectedItem="{Binding SelectedConflictBlock}" MinHeight="72">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding DisplayName}"/>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Content="Selected current" Command="{Binding AcceptSelectedConflictCurrentCommand}"/>
+                <Button Content="Selected incoming" Command="{Binding AcceptSelectedConflictIncomingCommand}"/>
+                <Button Content="Selected both, current first" Command="{Binding AcceptSelectedConflictBothCurrentFirstCommand}"/>
+                <Button Content="Selected both, incoming first" Command="{Binding AcceptSelectedConflictBothIncomingFirstCommand}"/>
+              </StackPanel>
+            </Grid>
+            <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
+              <Button Content="Accept current" Command="{Binding AcceptCurrentCommand}"/>
+              <Button Content="Accept incoming" Command="{Binding AcceptIncomingCommand}"/>
+              <Button Content="Both, current first" Command="{Binding AcceptBothCurrentFirstCommand}"/>
+              <Button Content="Both, incoming first" Command="{Binding AcceptBothIncomingFirstCommand}"/>
+            </StackPanel>
+            <Grid Grid.Row="5" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+              <TextBlock Text="Result (editable)" FontWeight="SemiBold"/>
+              <TextBox Grid.Row="1" Text="{Binding ConflictResult}" AcceptsReturn="True" TextWrapping="NoWrap" FontFamily="Consolas"/>
+              <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+                <Button Content="Save" Command="{Binding SaveConflictCommand}"/>
+                <Button Content="Open external editor" Command="{Binding OpenConflictInExternalEditorCommand}"/>
+                <Button Content="Mark resolved" Command="{Binding MarkConflictResolvedCommand}"/>
+                <Button Content="Continue" Command="{Binding ContinueConflictCommand}"/>
+                <Button Content="Abort" Command="{Binding AbortConflictCommand}"/>
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+        <Border Classes="surface" Padding="12" IsVisible="{Binding IsSettingsView}">
+          <ScrollViewer>
+            <StackPanel Spacing="10">
+              <TextBlock Text="Local settings" FontWeight="SemiBold"/>
+              <TextBlock Text="Git identities are applied per repository. Private SSH keys are kept outside SQLite and are never put into logs." TextWrapping="Wrap"/>
+              <TextBlock Text="Detected external editors" FontWeight="SemiBold" Margin="0,8,0,0"/>
+              <ItemsControl ItemsSource="{Binding ExternalEditors}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Label}"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="Git and SSH identities" FontWeight="SemiBold" Margin="0,10,0,0"/>
+              <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <TextBox PlaceholderText="Profile name" Text="{Binding IdentityName}"/>
+                <TextBox Grid.Column="1" PlaceholderText="Git user.name" Text="{Binding IdentityUserName}"/>
+                <TextBox Grid.Column="2" PlaceholderText="Git email" Text="{Binding IdentityEmail}"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                <TextBox PlaceholderText="SSH host (optional)" Text="{Binding SshHost}"/>
+                <TextBox Grid.Column="1" PlaceholderText="SSH user" Text="{Binding SshUser}"/>
+                <TextBox Grid.Column="2" PlaceholderText="SSH alias (optional)" Text="{Binding SshAlias}"/>
+                <TextBox Grid.Column="3" PlaceholderText="Key passphrase (optional)" PasswordChar="&#x25CF;" Text="{Binding SshPassphrase}"/>
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Create Ed25519 identity" Command="{Binding CreateIdentityCommand}"/>
+                <Button Content="Apply selected to repository" Command="{Binding ApplySelectedIdentityCommand}"/>
+              </StackPanel>
+              <ListBox ItemsSource="{Binding GitIdentities}" SelectedItem="{Binding SelectedGitIdentity}" MaxHeight="140">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="180,*,*" ColumnSpacing="8">
+                      <TextBlock Text="{Binding Name}"/>
+                      <TextBlock Grid.Column="1" Text="{Binding UserName}"/>
+                      <TextBlock Grid.Column="2" Text="{Binding Email}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Text="Import an existing private key into isolated GitCore Desktop storage" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox PlaceholderText="Source private-key path" Text="{Binding SshPrivateKeyImportPath}"/>
+                <Button Grid.Column="1" Content="Import key" Command="{Binding ImportSshIdentityCommand}"/>
+              </Grid>
+              <TextBlock Text="SSH aliases created or imported by GitCore Desktop" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+              <StackPanel Spacing="6">
+                <ListBox ItemsSource="{Binding SshIdentities}" SelectedItem="{Binding SelectedSshIdentity}" MaxHeight="100">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="160,*,*" ColumnSpacing="8">
+                        <TextBlock Text="{Binding Alias}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Host}"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Fingerprint}" Foreground="{DynamicResource GitCoreMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Content="Test selected SSH identity" Command="{Binding TestSelectedSshIdentityCommand}"/>
+                  <Button Content="Open provider SSH settings" Command="{Binding OpenSelectedSshProviderSetupCommand}"/>
+                  <CheckBox Content="Confirm key deletion" IsChecked="{Binding ConfirmSshIdentityDeletion}"/>
+                  <Button Content="Delete selected SSH key" Command="{Binding DeleteSelectedSshIdentityCommand}"/>
+                </StackPanel>
+              </StackPanel>
+              <TextBlock Text="Automatic identity rules" FontWeight="SemiBold" Margin="0,10,0,0"/>
+              <TextBlock Text="Rules only suggest an identity when one highest-priority match exists. Applying Git configuration remains explicit." Foreground="{DynamicResource GitCoreMutedBrush}" TextWrapping="Wrap"/>
+              <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                <TextBox PlaceholderText="Remote host" Text="{Binding IdentityRuleHost}"/>
+                <TextBox Grid.Column="1" PlaceholderText="Owner / organization" Text="{Binding IdentityRuleOwner}"/>
+                <TextBox Grid.Column="2" PlaceholderText="Repository name" Text="{Binding IdentityRuleRepositoryName}"/>
+                <TextBox Grid.Column="3" PlaceholderText="Local path prefix" Text="{Binding IdentityRuleLocalPathPrefix}"/>
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <NumericUpDown Width="120" Minimum="-100" Maximum="100" Value="{Binding IdentityRulePriority}"/>
+                <Button Content="Save rule for selected identity" Command="{Binding SaveIdentityRuleCommand}"/>
+                <CheckBox Content="Confirm rule deletion" IsChecked="{Binding ConfirmIdentityRuleDeletion}"/>
+                <Button Content="Delete selected rule" Command="{Binding DeleteSelectedIdentityRuleCommand}"/>
+              </StackPanel>
+              <ListBox ItemsSource="{Binding IdentityRules}" SelectedItem="{Binding SelectedIdentityRule}" MaxHeight="100">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="120,120,120,*" ColumnSpacing="8">
+                      <TextBlock Text="{Binding Host}"/>
+                      <TextBlock Grid.Column="1" Text="{Binding Owner}"/>
+                      <TextBlock Grid.Column="2" Text="{Binding RepositoryName}"/>
+                      <TextBlock Grid.Column="3" Text="{Binding LocalPathPrefix}" Foreground="{DynamicResource GitCoreMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Text="Branch presets" FontWeight="SemiBold" Margin="0,10,0,0"/>
+              <TextBlock Text="Enable or disable built-in prefixes, or add custom prefixes. Presets only generate a suggested name; Git validates the final branch name." Foreground="{DynamicResource GitCoreMutedBrush}" TextWrapping="Wrap"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox PlaceholderText="Custom prefix, for example maintenance" Text="{Binding CustomBranchPreset}"/>
+                <Button Grid.Column="1" Content="Add preset" Command="{Binding AddCustomBranchPresetCommand}"/>
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Enable or disable selected" Command="{Binding ToggleSelectedBranchPresetCommand}"/>
+                <CheckBox Content="Confirm custom-preset deletion" IsChecked="{Binding ConfirmBranchPresetDeletion}"/>
+                <Button Content="Delete selected custom preset" Command="{Binding DeleteSelectedBranchPresetCommand}"/>
+              </StackPanel>
+              <ListBox ItemsSource="{Binding BranchPresets}" SelectedItem="{Binding SelectedBranchPreset}" MaxHeight="130">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="*,100,90" ColumnSpacing="8">
+                      <TextBlock Text="{Binding DisplayName}"/>
+                      <TextBlock Grid.Column="1" Text="{Binding IsEnabled}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+                      <TextBlock Grid.Column="2" Text="{Binding IsBuiltin}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Text="Memory and cache" FontWeight="SemiBold" Margin="0,10,0,0"/>
+              <Grid ColumnDefinitions="200,Auto,Auto" ColumnSpacing="8">
+                <ComboBox ItemsSource="{Binding MemoryModes}" SelectedItem="{Binding MemoryMode}"/>
+                <Button Grid.Column="1" Content="Apply mode" Command="{Binding ApplyMemoryModeCommand}"/>
+                <Button Grid.Column="2" Content="Optimize now" Command="{Binding OptimizeMemoryCommand}"/>
+              </Grid>
+              <TextBlock Text="{Binding MemoryUsage}" Foreground="{DynamicResource GitCoreMutedBrush}" TextWrapping="Wrap"/>
+              <Border IsVisible="{Binding IsMemoryAlertVisible}" Background="{DynamicResource GitCoreWarningBrush}" Padding="10">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="GitCore Desktop is using more memory than the configured 300 MB objective." TextWrapping="Wrap"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Optimize now" Command="{Binding OptimizeMemoryCommand}"/>
+                    <Button Content="Continue this session" Command="{Binding ApplyMemoryModeCommand}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Cache data is regenerable from Git. Reduced memory keeps a smaller history cache; Performance keeps more local pages." Foreground="{DynamicResource GitCoreMutedBrush}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+    </Grid>
+    <Border Grid.Row="2" Grid.ColumnSpan="2" Padding="12,7" Background="{DynamicResource GitCoreSurfaceBrush}" BorderBrush="{DynamicResource GitCoreBorderBrush}" BorderThickness="0,1,0,0">
+      <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource GitCoreMutedBrush}"/>
+    </Border>
+  </Grid>
+</Window>
